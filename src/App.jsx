@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import Sidebar from "./components/layout/Sidebar";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+import Tour from "./components/tour/Tour";
+import SpeechNotice from "./components/ui/SpeechNotice";
 import TopBar from "./components/layout/TopBar";
 import AuthScreen from "./pages/Auth/AuthScreen";
 import ResetPasswordScreen from "./pages/Auth/ResetPasswordScreen";
@@ -47,6 +49,7 @@ function AppInner() {
   });
 
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("hsk_current_tab") || "dashboard");
+  const [tourOpen, setTourOpen] = useState(false);
   const [focusHanzi, setFocusHanzi] = useState("食");
   const [focus, setFocus] = useState(null);
   const [returnTo, setReturnTo] = useState(null);
@@ -211,12 +214,15 @@ function AppInner() {
   return (
     <div className="min-h-dvh flex flex-col w-full overflow-x-clip" style={{ backgroundColor: "var(--background)" }}>
       <div className="flex-1 flex w-full items-stretch">
+        <Tour open={tourOpen} onClose={() => setTourOpen(false)} />
+        <SpeechNotice />
         <Sidebar isMain={isMain} activeTab={activeTab} goMain={goMain} />
         <div className="flex-1 flex flex-col min-w-0 w-full">
           <Header
             title={currentHeaderMeta?.title}
             subtitle={currentHeaderMeta?.subtitle}
             onProfileClick={() => openSub("account")}
+            onHelpClick={() => setTourOpen(true)}
             onOpenCharacter={(hanzi) => { setFocusHanzi(hanzi); openSub("character"); }}
           />
           <main className="flex-1 flex flex-col overflow-x-hidden pb-[calc(var(--bottom-nav-height)+1rem)] md:pb-6">

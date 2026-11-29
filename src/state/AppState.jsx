@@ -54,6 +54,7 @@ export function defaultState() {
     skills: {},
     readStories: [],
     hskStandard: "2.0",
+    sealHanzi: "福",
     activityLog: {},
     writingStats: {},
     grammarStats: {},
@@ -579,6 +580,10 @@ export function AppStateProvider({ children }) {
     setStandard(value) {
       if (value !== "2.0") return;
       setState((s) => ({ ...s, hskStandard: value }));
+    },
+    setSeal(hanzi) {
+      if (typeof hanzi !== "string" || !hanzi) return;
+      setState((s) => ({ ...s, sealHanzi: hanzi }));
     },
     markPlacementDone() {
       setState((s) => (s.placementDone ? s : { ...s, placementDone: true, startedAt: s.startedAt || new Date().toISOString() }));

@@ -1,5 +1,79 @@
 {
+  "speechNotice": {
+    "title": "No sound? It is about the Chinese voice",
+    "noVoice": "No Chinese voice was found on this device, so speech stays silent.",
+    "silent": "Speech did not start. The most common reasons are a missing Chinese voice or muted media volume.",
+    "stepsAndroid": "Android: Settings → System → Languages & input → Text-to-speech output → Google Text-to-speech → Install voice data → Chinese (Simplified). Then fully close and reopen the browser.",
+    "stepsIos": "iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese → download any voice.",
+    "stepsOther": "Install a Chinese voice in the system speech or language settings and restart the browser.",
+    "test": "Test sound",
+    "dismiss": "Got it"
+  },
+  "tour": {
+    "title": "Site tour",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Done",
+    "close": "Close",
+    "progress": "Step {{current}} of {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to XINNA",
+        "text": "A one-minute look at where everything is. Use the buttons or the ← → arrow keys, and close the tour at any time with Esc."
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "text": "Your learning day: what to review today, your daily goal and a Continue button that takes you straight to the next lesson."
+      },
+      "path": {
+        "title": "Knowledge map",
+        "text": "This is the main learning path. Go through the lessons in order from HSK 0 to HSK 6: the next lesson opens when you finish the previous one."
+      },
+      "tones": {
+        "title": "Tones",
+        "text": "A pronunciation trainer. Listen to the model, say the syllable into the microphone, and the app shows the melody of your voice and scores it."
+      },
+      "writing": {
+        "title": "Writing",
+        "text": "Practise characters stroke by stroke. Every character earns one to five stars, and tricky ones are added to My mistakes."
+      },
+      "stories": {
+        "title": "Reading and culture",
+        "text": "Short texts by level and stories about Chinese traditions, with hints for unfamiliar words."
+      },
+      "profile": {
+        "title": "Profile",
+        "text": "Your learning statistics, mistakes, reviews, goals and the grammar reference are all here."
+      },
+      "lang": {
+        "title": "Interface language",
+        "text": "Switch between Russian, Polish and English in one click. Your choice is remembered."
+      },
+      "theme": {
+        "title": "Light and dark theme",
+        "text": "Pick the look that is easier on your eyes."
+      },
+      "search": {
+        "title": "Dictionary search",
+        "text": "Find any word by character, pinyin or translation and open its detail card."
+      },
+      "notify": {
+        "title": "Notifications",
+        "text": "A red dot appears when there are words to review or mistakes worth working on."
+      },
+      "account": {
+        "title": "Your account",
+        "text": "Profile settings: name, photo, language and learning goal, plus signing out."
+      },
+      "help": {
+        "title": "This guide is always at hand",
+        "text": "Press the question mark at any time to take the tour again. Happy learning!"
+      }
+    }
+  },
   "header": {
+    "help": "Site guide",
     "changeTheme": "Change theme",
     "search": "Search",
     "notifications": "Notifications",
@@ -911,6 +985,24 @@
     }
   },
   "account": {
+    "learning": "Learning",
+    "badges": "Achievements",
+    "noBadges": "No awards yet: the first one comes after your first lesson.",
+    "streak": "{{count}}-day streak",
+    "since": "Learning since {{date}}",
+    "seal": "My seal",
+    "sealChange": "Change seal",
+    "proverb": "Saying of the day",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "strength": {
+      "hint": "At least 8 characters",
+      "weak": "Weak password",
+      "medium": "Fair password",
+      "strong": "Strong password"
+    },
+    "export": "Download progress",
+    "exported": "Your progress file has been saved",
     "title": "Profile settings",
     "subtitle": "Account and app",
     "guest": "Guest",

@@ -1,5 +1,79 @@
 {
+  "speechNotice": {
+    "title": "Brak dźwięku? To kwestia chińskiego głosu",
+    "noVoice": "Na tym urządzeniu nie znaleziono głosu w języku chińskim, dlatego lektor milczy.",
+    "silent": "Lektor się nie uruchomił. Najczęściej powodem jest brak zainstalowanego chińskiego głosu lub wyciszona głośność multimediów.",
+    "stepsAndroid": "Android: Ustawienia → System → Języki i metoda wprowadzania → Zamiana tekstu na mowę → Google Text-to-speech → Zainstaluj dane głosowe → Chiński (uproszczony). Potem całkowicie zamknij i otwórz przeglądarkę.",
+    "stepsIos": "iPhone: Ustawienia → Dostępność → Treści mówione → Głosy → Chiński → pobierz dowolny głos.",
+    "stepsOther": "Zainstaluj w systemie głos języka chińskiego (w ustawieniach mowy lub języka) i uruchom przeglądarkę ponownie.",
+    "test": "Sprawdź dźwięk",
+    "dismiss": "Rozumiem"
+  },
+  "tour": {
+    "title": "Przewodnik po serwisie",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "skip": "Pomiń",
+    "done": "Gotowe",
+    "close": "Zamknij",
+    "progress": "Krok {{current}} z {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Witaj w XINNA",
+        "text": "W minutę pokażę, co gdzie jest. Przełączaj kroki przyciskami lub strzałkami ← → na klawiaturze, a zamknąć możesz w każdej chwili klawiszem Esc."
+      },
+      "dashboard": {
+        "title": "Panel główny",
+        "text": "Twój dzień nauki: co powtórzyć dzisiaj, cel dnia i przycisk „Kontynuuj”, który od razu prowadzi do następnej lekcji."
+      },
+      "path": {
+        "title": "Mapa wiedzy",
+        "text": "Tu jest główna ścieżka nauki. Przechodź lekcje po kolei od HSK 0 do HSK 6: następna lekcja odblokowuje się, gdy skończysz poprzednią."
+      },
+      "tones": {
+        "title": "Tony",
+        "text": "Trener wymowy. Posłuchaj wzorca, powiedz sylabę do mikrofonu, a aplikacja pokaże melodię Twojego głosu i ją oceni."
+      },
+      "writing": {
+        "title": "Pismo",
+        "text": "Kreślenie znaków kreska po kresce. Za każdy znak dostajesz od jednej do pięciu gwiazdek, a trudne znaki trafiają do „Moich błędów”."
+      },
+      "stories": {
+        "title": "Czytanie i kultura",
+        "text": "Krótkie teksty według poziomów i opowieści o chińskich tradycjach, z podpowiedziami do nieznanych słów."
+      },
+      "profile": {
+        "title": "Profil",
+        "text": "Statystyki nauki, błędy, powtórki, cele i przewodnik po gramatyce znajdziesz tutaj."
+      },
+      "lang": {
+        "title": "Język interfejsu",
+        "text": "Przełączaj rosyjski, polski i angielski jednym kliknięciem. Wybór jest zapamiętywany."
+      },
+      "theme": {
+        "title": "Jasny i ciemny motyw",
+        "text": "Wybierz wygląd, który jest wygodniejszy dla oczu."
+      },
+      "search": {
+        "title": "Wyszukiwarka słownika",
+        "text": "Znajdź dowolne słowo po znaku, pinyin lub tłumaczeniu i otwórz jego szczegółową kartę."
+      },
+      "notify": {
+        "title": "Powiadomienia",
+        "text": "Czerwona kropka pojawia się, gdy są słowa do powtórzenia lub błędy, nad którymi warto popracować."
+      },
+      "account": {
+        "title": "Twoje konto",
+        "text": "Ustawienia profilu: imię, zdjęcie, język i cel nauki oraz wylogowanie."
+      },
+      "help": {
+        "title": "Przewodnik zawsze pod ręką",
+        "text": "Kliknij znak zapytania w dowolnym momencie, aby przejść przewodnik jeszcze raz. Miłej nauki!"
+      }
+    }
+  },
   "header": {
+    "help": "Przewodnik po serwisie",
     "changeTheme": "Zmień motyw",
     "search": "Szukaj",
     "notifications": "Powiadomienia",
@@ -911,6 +985,24 @@
     }
   },
   "account": {
+    "learning": "Nauka",
+    "badges": "Osiągnięcia",
+    "noBadges": "Na razie brak nagród: pierwsza czeka po pierwszej lekcji.",
+    "streak": "{{count}} dni z rzędu",
+    "since": "Z nami od {{date}}",
+    "seal": "Moja pieczęć",
+    "sealChange": "Zmień pieczęć",
+    "proverb": "Mądrość dnia",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło",
+    "strength": {
+      "hint": "Minimum 8 znaków",
+      "weak": "Słabe hasło",
+      "medium": "Średnie hasło",
+      "strong": "Silne hasło"
+    },
+    "export": "Pobierz postępy",
+    "exported": "Plik z Twoimi postępami został zapisany",
     "title": "Ustawienia profilu",
     "subtitle": "Konto i aplikacja",
     "guest": "Gość",

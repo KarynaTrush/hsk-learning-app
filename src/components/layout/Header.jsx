@@ -41,18 +41,19 @@ export default function Header({ title, subtitle, onProfileClick, onOpenCharacte
       </div>
 
       <div className={styles.actionsWrapper}>
-        <button 
-          className={styles.iconButton} 
-          aria-label={t("header.help", "Руководство")} 
+        <button
+          className={styles.iconButton}
+          data-tour="tour-help"
+          aria-label={t("header.help")}
           onClick={onHelpClick}
-          title="Руководство по сайту"
+          title={t("header.help")}
         >
           <HelpCircle size={16} color="var(--muted-foreground)" strokeWidth={1.8} />
         </button>
 
         <div className={styles.divider} />
 
-        <div className={styles.langSelector}>
+        <div className={styles.langSelector} data-tour="tour-lang">
           {["EN", "RU", "PL"].map((lang) => (
             <button
               key={lang}
@@ -66,24 +67,24 @@ export default function Header({ title, subtitle, onProfileClick, onOpenCharacte
 
         <div className={styles.divider} />
 
-        <button className={styles.iconButton} aria-label={t("header.changeTheme")} onClick={toggleTheme}>
+        <button className={styles.iconButton} data-tour="tour-theme" aria-label={t("header.changeTheme")} onClick={toggleTheme}>
           {state.theme === "dark"
             ? <Moon size={16} color="var(--muted-foreground)" strokeWidth={1.8} />
             : <Sun size={16} color="var(--muted-foreground)" strokeWidth={1.8} />}
         </button>
 
-        <button className={styles.iconButton} aria-label={t("header.search")} onClick={() => setPanel("search")}>
+        <button className={styles.iconButton} data-tour="tour-search" aria-label={t("header.search")} onClick={() => setPanel("search")}>
           <Search size={16} color="var(--muted-foreground)" strokeWidth={1.8} />
         </button>
 
-        <button className={styles.iconButton} aria-label={t("header.notifications")} onClick={() => setPanel("notify")}>
+        <button className={styles.iconButton} data-tour="tour-notify" aria-label={t("header.notifications")} onClick={() => setPanel("notify")}>
           <Bell size={16} color="var(--muted-foreground)" strokeWidth={1.8} />
           {(due > 0 || mistakeCount > 0) && <div className={styles.notificationDot} />}
         </button>
 
         <div className={styles.divider} />
 
-        <button onClick={onProfileClick} className={styles.profileAvatar} aria-label={t("header.userProfile")}>
+        <button onClick={onProfileClick} className={styles.profileAvatar} data-tour="tour-account" aria-label={t("header.userProfile")}>
           {state.user?.avatarUrl ? (
             <img
               src={state.user.avatarUrl}

@@ -40,6 +40,7 @@ export default function Sidebar({ isMain, activeTab, goMain }) {
             return (
               <button
                 key={tab.id}
+                data-tour={`nav-${tab.id}`}
                 onClick={() => goMain(tab.id)}
                 className={`${styles.navButton} ${isActive ? styles.navButtonActive : ""}`}
               >
