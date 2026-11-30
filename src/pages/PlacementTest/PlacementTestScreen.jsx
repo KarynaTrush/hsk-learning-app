@@ -100,17 +100,17 @@ export default function PlacementTestScreen({ onComplete, mode = "first" }) {
   }
 
   function finish() {
-    const info = completePlacementLevel({ level: result.level, confidence: result.confidence, asked: result.asked });
+    const info = completePlacementLevel({ level: result.level, confidence: result.confidence, asked: result.asked, posterior: result.post });
     onComplete(info);
   }
 
   function applyRetake() {
-    applyPlacementRetake({ level: result.level, confidence: result.confidence, asked: result.asked });
+    applyPlacementRetake({ level: result.level, confidence: result.confidence, asked: result.asked, posterior: result.post });
     onComplete({});
   }
 
   function keepRetake() {
-    savePlacementResult({ level: result.level, confidence: result.confidence, asked: result.asked });
+    savePlacementResult({ level: result.level, confidence: result.confidence, asked: result.asked, posterior: result.post });
     onComplete({});
   }
 

@@ -1,10 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createCard, reviewCard } from "../lib/srs";
+import { posteriorOf, wordPrior } from "../lib/prior";
 import { vocabByHanzi, vocabByNode } from "../data/vocab";
 import { PATH_NODES, nodesBeforeLevel, firstNodeOfLevel } from "../data/path";
 import { NODE_SCHEME, STAR_SCALE, migrateProgress, frontierNodeId } from "../lib/progress";
 import { isPass } from "../lib/writingScore";
-import { enqueueAnswer, enqueueRecommendations, flushQueue } from "../api/eventQueue";
+import { enqueueAnswer, enqueueRecommendations, flushQueue, clearQueue } from "../api/eventQueue";
 import { supabase } from "../api/supabase";
 import * as authApi from "../api/auth";
 import * as profileApi from "../api/profile";
@@ -55,6 +56,8 @@ export function defaultState() {
     readStories: [],
     hskStandard: "2.0",
     sealHanzi: "福",
+    researchConsent: null,
+    researchConsentAt: null,
     activityLog: {},
     writingStats: {},
     grammarStats: {},
@@ -105,6 +108,17 @@ function addActivity(log, field, n = 1) {
 
 function logWords(s, words) {
   return { ...(s.wordsLog || {}), [todayKey()]: Object.keys(words).length };
+}
+
+function cardPrior(state, hanzi) {
+  const word = vocabByHanzi(hanzi);
+  return wordPrior(posteriorOf(state.placementResult), word ? word.hsk : null);
+}
+
+function placementRecord({ level, confidence, asked, posterior }) {
+  const record = { level, confidence, asked, at: new Date().toISOString() };
+  if (Array.isArray(posterior)) record.posterior = posterior.map((p) => Math.round(p * 10000) / 10000);
+  return record;
 }
 
 function ensureDaily(state) {
@@ -181,6 +195,8 @@ export function AppStateProvider({ children }) {
       },
       startedAt: base.startedAt || authUser.created_at || new Date().toISOString(),
       placementDone: Boolean(base.placementDone || cloudState || profile?.placement_done),
+      researchConsent: typeof profile?.research_consent === "boolean" ? profile.research_consent : base.researchConsent ?? null,
+      researchConsentAt: profile?.research_consent_at || base.researchConsentAt || null,
     };
     next.daily = ensureDaily(next);
     next.streak = bumpStreak(next);
@@ -320,7 +336,7 @@ export function AppStateProvider({ children }) {
 
   function logEvent(hanzi, correct, source, responseMs = null, meta = {}) {
     const u = userRef.current;
-    if (!supabase || !u?.id || u.guest || syncBlocked.current) return;
+    if (!supabase || !u?.id || u.guest || syncBlocked.current || stateRef.current.researchConsent !== true) return;
     enqueueAnswer(u.id, { hanzi, correct, source, responseMs, type: meta.type, skill: meta.skill, lessonId: meta.lessonId, policy: meta.policy, createdAt: new Date().toISOString() });
     flushQueue(u.id).catch((e) => console.warn("event queue:", e));
   }
@@ -376,10 +392,10 @@ export function AppStateProvider({ children }) {
     recordPlacementAnswer({ hanzi, correct, ms, type, level, retake = false }) {
       logEvent(hanzi, correct, "placement", ms, { type, skill: "placement", policy: `${retake ? "retake-" : ""}placement-L${level}` });
     },
-    savePlacementResult({ level, confidence, asked }) {
-      setState((s) => ({ ...s, placementResult: { level, confidence, asked, at: new Date().toISOString() } }));
+    savePlacementResult({ level, confidence, asked, posterior }) {
+      setState((s) => ({ ...s, placementResult: placementRecord({ level, confidence, asked, posterior }) }));
     },
-    applyPlacementRetake({ level, confidence, asked }) {
+    applyPlacementRetake({ level, confidence, asked, posterior }) {
       const wanted = level === 0 ? 0 : Math.min(6, level + 1);
       const maxLevel = PATH_NODES.length ? Math.max(...PATH_NODES.map((n) => n.level)) : 1;
       const startLevel = Math.min(wanted, maxLevel);
@@ -387,7 +403,7 @@ export function AppStateProvider({ children }) {
       setState((s) => {
         const index = (id) => PATH_NODES.findIndex((n) => n.id === id);
         const forward = index(target) > index(s.activeNodeId);
-        const result = { level, confidence, asked, at: new Date().toISOString() };
+        const result = placementRecord({ level, confidence, asked, posterior });
         if (!forward) return { ...s, placementResult: result };
         return {
           ...s,
@@ -400,7 +416,7 @@ export function AppStateProvider({ children }) {
         };
       });
     },
-    completePlacementLevel({ level, confidence, asked }) {
+    completePlacementLevel({ level, confidence, asked, posterior }) {
       const wanted = level === 0 ? 0 : Math.min(6, level + 1);
       const maxLevel = PATH_NODES.length ? Math.max(...PATH_NODES.map((n) => n.level)) : 1;
       const startLevel = Math.min(wanted, maxLevel);
@@ -414,7 +430,7 @@ export function AppStateProvider({ children }) {
         targetHsk,
         activeNodeId,
         completedNodeIds,
-        placementResult: { level, confidence, asked, at: new Date().toISOString() },
+        placementResult: placementRecord({ level, confidence, asked, posterior }),
         startedAt: s.startedAt || new Date().toISOString(),
         streak: bumpStreak(s),
       }));
@@ -444,7 +460,7 @@ export function AppStateProvider({ children }) {
     },
     recordAnswer(hanzi, correct, responseMs = null, meta = {}) {
       setState((s) => {
-        const prev = s.words[hanzi] || createCard(hanzi, { category: vocabByHanzi(hanzi)?.category });
+        const prev = s.words[hanzi] || createCard(hanzi, { category: vocabByHanzi(hanzi)?.category, prior: cardPrior(s, hanzi) });
         const words = { ...s.words, [hanzi]: reviewCard(prev, correct ? 4 : 1) };
         let mistakes = [...(s.mistakes || [])];
         if (!correct) {
@@ -458,7 +474,7 @@ export function AppStateProvider({ children }) {
     },
     touchWord(hanzi, correct) {
       setState((s) => {
-        const prev = s.words[hanzi] || createCard(hanzi, { category: vocabByHanzi(hanzi)?.category });
+        const prev = s.words[hanzi] || createCard(hanzi, { category: vocabByHanzi(hanzi)?.category, prior: cardPrior(s, hanzi) });
         const words = { ...s.words, [hanzi]: reviewCard(prev, correct ? 4 : 1) };
         const mistakes = [...(s.mistakes || [])];
         if (!correct) {
@@ -483,7 +499,7 @@ export function AppStateProvider({ children }) {
       setState((s) => {
         const nextWords = { ...s.words };
         for (const w of words) {
-          if (!nextWords[w.hanzi]) nextWords[w.hanzi] = createCard(w.hanzi, { category: w.category });
+          if (!nextWords[w.hanzi]) nextWords[w.hanzi] = createCard(w.hanzi, { category: w.category, prior: cardPrior(s, w.hanzi) });
         }
         const added = words.filter((w) => !s.words[w.hanzi]).length;
         const completed = new Set(s.completedNodeIds);
@@ -505,7 +521,7 @@ export function AppStateProvider({ children }) {
     },
     reviewResult(hanzi, know) {
       setState((s) => {
-        const prev = s.words[hanzi] || createCard(hanzi);
+        const prev = s.words[hanzi] || createCard(hanzi, { prior: cardPrior(s, hanzi) });
         const words = { ...s.words, [hanzi]: reviewCard(prev, know ? 5 : 1) };
         let mistakes = [...(s.mistakes || [])];
         if (!know) {
@@ -581,6 +597,22 @@ export function AppStateProvider({ children }) {
       if (value !== "2.0") return;
       setState((s) => ({ ...s, hskStandard: value }));
     },
+    setResearchConsent(value) {
+      const u = userRef.current;
+      const at = new Date().toISOString();
+      setState((s) => ({ ...s, researchConsent: value, researchConsentAt: at }));
+      if (!value && u?.id) clearQueue(u.id);
+      if (supabase && u?.id && !u.guest) {
+        profileApi
+          .updateProfile(u.id, { research_consent: value, research_consent_at: at })
+          .catch((e) => console.warn("profiles consent:", e));
+      }
+    },
+    async deleteResearchData() {
+      const u = userRef.current;
+      if (u?.id) clearQueue(u.id);
+      await profileApi.deleteResearchData();
+    },
     setSeal(hanzi) {
       if (typeof hanzi !== "string" || !hanzi) return;
       setState((s) => ({ ...s, sealHanzi: hanzi }));
@@ -596,7 +628,7 @@ export function AppStateProvider({ children }) {
     },
     logRecommendations(items, action) {
       const u = userRef.current;
-      if (!supabase || !u?.id || u.guest || syncBlocked.current) return;
+      if (!supabase || !u?.id || u.guest || syncBlocked.current || stateRef.current.researchConsent !== true) return;
       enqueueRecommendations(u.id, items.map((r) => ({ ...r, action })));
       flushQueue(u.id).catch((e) => console.warn("event queue:", e));
     },

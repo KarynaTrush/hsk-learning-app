@@ -1,32 +1,36 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { useTranslation } from "react-i18next";
 import Sidebar from "./components/layout/Sidebar";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import Tour from "./components/tour/Tour";
 import SpeechNotice from "./components/ui/SpeechNotice";
+import ConsentDialog from "./components/ui/ConsentDialog";
 import TopBar from "./components/layout/TopBar";
 import AuthScreen from "./pages/Auth/AuthScreen";
 import ResetPasswordScreen from "./pages/Auth/ResetPasswordScreen";
-import PlacementTestScreen from "./pages/PlacementTest/PlacementTestScreen";
 import DashboardScreen from "./pages/Dashboard/DashboardScreen";
-import LearningPathScreen from "./pages/LearningPath/LearningPathScreen";
-import LessonScreen from "./pages/Lesson/LessonScreen";
-import ProfileScreen from "./pages/Profile/ProfileScreen";
-import ToneVisualizerScreen from "./pages/ToneVisualizer/ToneVisualizerScreen";
-import CharacterDetailScreen from "./pages/CharacterDetail/CharacterDetailScreen";
-import MistakesScreen from "./pages/Mistakes/MistakesScreen";
-import ReviewsScreen from "./pages/Reviews/ReviewsScreen";
-import ReadingScreen from "./pages/Reading/ReadingScreen";
-import AccountScreen from "./pages/Account/AccountScreen";
-import GrammarScreen from "./pages/Grammar/GrammarScreen";
-import WritingScreen from "./pages/Writing/WritingScreen";
-import GoalsScreen from "./pages/Goals/GoalsScreen";
 import BackBar from "./components/ui/BackBar";
 import { useAppState } from "./state/AppState";
 import { nodeById, nodeTitle } from "./data/path";
 import { frontierNodeId } from "./lib/progress";
 import ContentGate from "./state/ContentGate";
+import PageLoader from "./components/ui/PageLoader";
+
+const PlacementTestScreen = lazy(() => import("./pages/PlacementTest/PlacementTestScreen"));
+const LearningPathScreen = lazy(() => import("./pages/LearningPath/LearningPathScreen"));
+const LessonScreen = lazy(() => import("./pages/Lesson/LessonScreen"));
+const ProfileScreen = lazy(() => import("./pages/Profile/ProfileScreen"));
+const ToneVisualizerScreen = lazy(() => import("./pages/ToneVisualizer/ToneVisualizerScreen"));
+const CharacterDetailScreen = lazy(() => import("./pages/CharacterDetail/CharacterDetailScreen"));
+const MistakesScreen = lazy(() => import("./pages/Mistakes/MistakesScreen"));
+const ReviewsScreen = lazy(() => import("./pages/Reviews/ReviewsScreen"));
+const ReadingScreen = lazy(() => import("./pages/Reading/ReadingScreen"));
+const AccountScreen = lazy(() => import("./pages/Account/AccountScreen"));
+const GrammarScreen = lazy(() => import("./pages/Grammar/GrammarScreen"));
+const WritingScreen = lazy(() => import("./pages/Writing/WritingScreen"));
+const GoalsScreen = lazy(() => import("./pages/Goals/GoalsScreen"));
+const PrivacyScreen = lazy(() => import("./pages/Privacy/PrivacyScreen"));
 
 const RESTORABLE_SCREENS = ["main", "mistakes", "reviews"];
 const SKIP_PLACEMENT_IN_DEV = import.meta.env.DEV;
@@ -143,6 +147,18 @@ function AppInner() {
 
   const node = nodeById(state.activeNodeId);
 
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    const handle = idle(() => {
+      import("./pages/LearningPath/LearningPathScreen");
+      import("./pages/Lesson/LessonScreen");
+      import("./pages/Profile/ProfileScreen");
+    });
+    return () => {
+      if (window.cancelIdleCallback && typeof handle === "number") window.cancelIdleCallback(handle);
+    };
+  }, []);
+
   const subScreenLabel = {
     lesson: {
       title: node ? nodeTitle(node, lang) : t("screens.lessonTitle"),
@@ -154,6 +170,7 @@ function AppInner() {
     account: { title: t("account.title"), subtitle: t("account.subtitle") },
     grammar: { title: t("grammar.title"), subtitle: t("grammar.kicker") },
     goals: { title: t("goals.title"), subtitle: t("goals.subtitle") },
+    privacy: { title: t("privacy.title"), subtitle: t("privacy.subtitle") },
     retest: { title: t("pt.retake.title"), subtitle: t("pt.retake.subtitle") },
   };
 
@@ -183,7 +200,9 @@ function AppInner() {
           <>
             <TopBar title={t("placement.bar")} onSkip={finishPlacement} />
             <div className="flex-1 flex">
-              <PlacementTestScreen onComplete={finishPlacement} />
+              <Suspense fallback={<PageLoader />}>
+                <PlacementTestScreen onComplete={finishPlacement} />
+              </Suspense>
             </div>
           </>
         )}
@@ -216,6 +235,7 @@ function AppInner() {
       <div className="flex-1 flex w-full items-stretch">
         <Tour open={tourOpen} onClose={() => setTourOpen(false)} />
         <SpeechNotice />
+        <ConsentDialog hidden={screen === "privacy"} onOpenPrivacy={() => openSub("privacy")} />
         <Sidebar isMain={isMain} activeTab={activeTab} goMain={goMain} />
         <div className="flex-1 flex flex-col min-w-0 w-full">
           <Header
@@ -229,6 +249,7 @@ function AppInner() {
             {isSub && screen !== "lesson" && (
               <BackBar label={t("back.to", { name: backName })} onClick={goBack} />
             )}
+            <Suspense fallback={<PageLoader />}>
             {screen === "main" && activeTab === "dashboard" && (
               <DashboardScreen
                 onOpenRecommendation={openRecommendation}
@@ -272,13 +293,15 @@ function AppInner() {
                 onPractice={(hanzis) => startLesson(state.activeNodeId, hanzis)}
               />
             )}
-            {screen === "account" && <AccountScreen footer={footer} onRetest={() => openSub("retest")} />}
+            {screen === "account" && <AccountScreen footer={footer} onRetest={() => openSub("retest")} onOpenPrivacy={() => openSub("privacy")} />}
+            {screen === "privacy" && <PrivacyScreen />}
             {screen === "retest" && <PlacementTestScreen mode="retake" onComplete={goBack} />}
             {screen === "grammar" && (
               <GrammarScreen key={`g${focus?.topicId || 0}`} initialTopicId={focus?.topicId} />
             )}
             {screen === "goals" && <GoalsScreen />}
             {screen === "reviews" && <ReviewsScreen onBack={goBack} />}
+            </Suspense>
           </main>
         </div>
       </div>

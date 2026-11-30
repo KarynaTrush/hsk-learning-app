@@ -1,4 +1,63 @@
 {
+  "consent": {
+    "title": "Pomóż sprawdzić rekomendacje",
+    "text": "XINNA to projekt dyplomowy o adaptacyjnych rekomendacjach. Jeśli się zgodzisz, będziemy zapisywać, jak wykonujesz zadania:",
+    "points": [
+      "czy odpowiedź była poprawna i przy jakim słowie",
+      "ile sekund zajęła odpowiedź",
+      "typ zadania i umiejętność, np. słuchanie lub pisanie",
+      "jakie rekomendacje Ci pokazano i w które kliknąłeś"
+    ],
+    "note": "Głos nigdzie nie jest wysyłany, a bez zgody aplikacja działa tak samo. Możesz zmienić zdanie w każdej chwili w ustawieniach konta.",
+    "more": "Więcej o danych",
+    "accept": "Biorę udział",
+    "decline": "Nie biorę udziału",
+    "later": "Zdecyduję później"
+  },
+  "privacy": {
+    "title": "Prywatność i dane",
+    "subtitle": "Co zbieramy i po co",
+    "version": "Wersja z dnia {{date}}",
+    "intro": "XINNA to projekt edukacyjny powstały w ramach pracy dyplomowej na Politechnice Opolskiej: adaptacyjny system rekomendacji treści edukacyjnych na przykładzie nauki języka chińskiego. Aby sprawdzić, jak dobrze działają rekomendacje, możemy, wyłącznie za Twoją zgodą, zapisywać sposób wykonywania zadań.",
+    "sections": [
+      {
+        "title": "Co jest zapisywane",
+        "items": [
+          "Czy odpowiedź na zadanie była poprawna i przy jakim słowie.",
+          "Ile sekund zastanawiałeś się nad odpowiedzią.",
+          "Typ zadania i umiejętność: słuchanie, pisanie, tony i inne.",
+          "Jakie rekomendacje Ci pokazano i w które kliknąłeś."
+        ]
+      },
+      {
+        "title": "Czego nigdy nie zapisujemy",
+        "items": [
+          "Dźwięku Twojego głosu: nagranie w trenerze tonów jest przetwarzane tylko w przeglądarce i nigdzie nie jest wysyłane.",
+          "Twoich wiadomości, zdjęć ani zawartości innych aplikacji.",
+          "Lokalizacji. Z danych technicznych zapisywane są tylko standardowe informacje o logowaniu do konta."
+        ]
+      },
+      {
+        "title": "Po co te dane",
+        "text": "Wyłącznie do uczenia i oceny systemu rekomendacji w pracy dyplomowej oraz do ulepszania aplikacji. Dane nie są sprzedawane ani przekazywane usługom reklamowym."
+      },
+      {
+        "title": "Jak dane są przechowywane",
+        "text": "W zabezpieczonej bazie Supabase. Wiersze z Twoimi danymi są dostępne tylko dla Ciebie i autorki projektu. W wynikach badania używane są dane zbiorcze bez imion. Dane są przechowywane do obrony pracy i przygotowania wyników, a następnie usuwane lub całkowicie anonimizowane."
+      },
+      {
+        "title": "Twoje prawa",
+        "items": [
+          "Zgoda jest dobrowolna: bez niej wszystkie funkcje działają tak samo.",
+          "Zgodę można w każdej chwili wycofać w ustawieniach konta i usunąć już zebrane dane.",
+          "Postępy można pobrać jako plik, a konto usunąć wraz ze wszystkimi danymi.",
+          "Podstawą przetwarzania danych badawczych jest Twoja zgoda (art. 6 ust. 1 lit. a RODO). Masz prawo wnieść skargę do organu nadzorczego, w Polsce jest to UODO."
+        ]
+      }
+    ],
+    "contactTitle": "Kontakt",
+    "contactText": "Pytania o dane możesz kierować do autorki projektu: Karyna Trush, Politechnika Opolska."
+  },
   "speechNotice": {
     "title": "Brak dźwięku? To kwestia chińskiego głosu",
     "noVoice": "Na tym urządzeniu nie znaleziono głosu w języku chińskim, dlatego lektor milczy.",
@@ -985,6 +1044,14 @@
     }
   },
   "account": {
+    "research": "Udział w badaniu",
+    "researchOn": "Pomagasz sprawdzać rekomendacje. Możesz to wyłączyć w każdej chwili.",
+    "researchOff": "Dane Twoich odpowiedzi nie są zapisywane.",
+    "researchUnset": "Jeszcze nie wybrano.",
+    "privacyLink": "Polityka prywatności",
+    "deleteResearch": "Usuń zebrane dane",
+    "deleteResearchConfirm": "Usunąć wszystkie zapisane dane Twoich odpowiedzi i rekomendacji? Postępy i konto zostaną.",
+    "researchDeleted": "Zebrane dane zostały usunięte",
     "learning": "Nauka",
     "badges": "Osiągnięcia",
     "noBadges": "Na razie brak nagród: pierwsza czeka po pierwszej lekcji.",

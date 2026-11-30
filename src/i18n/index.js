@@ -27,6 +27,10 @@ export const DATE_LOCALES = {
 const saved = typeof window !== "undefined" ? localStorage.getItem(LANG_STORAGE_KEY) : null;
 const initialLng = saved && ["en", "ru", "pl"].includes(saved) ? saved : "ru";
 
+function syncDocumentLang(lng) {
+  if (typeof document !== "undefined" && lng) document.documentElement.lang = lng;
+}
+
 i18n.use(initReactI18next).init({
   resources: {
     pl: { translation: pl },
@@ -45,3 +49,6 @@ i18n.on("languageChanged", (lng) => {
 });
 
 export default i18n;
+
+syncDocumentLang(i18n.language);
+i18n.on("languageChanged", syncDocumentLang);

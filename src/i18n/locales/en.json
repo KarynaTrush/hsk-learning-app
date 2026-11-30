@@ -1,4 +1,63 @@
 {
+  "consent": {
+    "title": "Help us test the recommendations",
+    "text": "XINNA is a thesis project about adaptive recommendations. If you agree, we will record how you do the exercises:",
+    "points": [
+      "whether your answer was right or wrong and on which word",
+      "how many seconds the answer took",
+      "the exercise type and skill, such as listening or writing",
+      "which recommendations you were shown and which you clicked"
+    ],
+    "note": "Your voice is never sent anywhere, and the app works exactly the same without consent. You can change your mind at any time in the account settings.",
+    "more": "More about the data",
+    "accept": "Take part",
+    "decline": "No, thanks",
+    "later": "Decide later"
+  },
+  "privacy": {
+    "title": "Privacy and data",
+    "subtitle": "What we collect and why",
+    "version": "Version of {{date}}",
+    "intro": "XINNA is an educational project created as a thesis at Opole University of Technology: an adaptive recommendation system for learning content, using Chinese as the example. To check how well the recommendations work, we may, only with your consent, record how you do the exercises.",
+    "sections": [
+      {
+        "title": "What is recorded",
+        "items": [
+          "Whether your answer to an exercise was right or wrong, and on which word.",
+          "How many seconds you took to answer.",
+          "The exercise type and skill: listening, writing, tones and others.",
+          "Which recommendations you were shown and which you clicked."
+        ]
+      },
+      {
+        "title": "What is never recorded",
+        "items": [
+          "The sound of your voice: the tone trainer recording is processed only in your browser and is not sent anywhere.",
+          "Your messages, photos or the contents of other apps.",
+          "Your location. Of the technical data, only the standard account sign-in information is kept."
+        ]
+      },
+      {
+        "title": "Why the data is needed",
+        "text": "Only for training and evaluating the recommendation system in the thesis and for improving the app. The data is not sold or passed to advertising services."
+      },
+      {
+        "title": "How the data is stored",
+        "text": "In a secured Supabase database. The rows with your data are available only to you and the author of the project. The research results use aggregated data without names. The data is kept until the thesis defence and the preparation of results, then deleted or fully anonymised."
+      },
+      {
+        "title": "Your rights",
+        "items": [
+          "Consent is voluntary: without it every feature works the same.",
+          "You can withdraw consent at any time in the account settings and delete the data already collected.",
+          "You can download your progress as a file, or delete your account together with all data.",
+          "The basis for processing research data is your consent (Art. 6(1)(a) GDPR). You may lodge a complaint with a supervisory authority; in Poland this is UODO."
+        ]
+      }
+    ],
+    "contactTitle": "Contact",
+    "contactText": "Questions about data can be sent to the author of the project: Karyna Trush, Opole University of Technology."
+  },
   "speechNotice": {
     "title": "No sound? It is about the Chinese voice",
     "noVoice": "No Chinese voice was found on this device, so speech stays silent.",
@@ -985,6 +1044,14 @@
     }
   },
   "account": {
+    "research": "Research participation",
+    "researchOn": "You are helping to test the recommendations. You can turn this off at any time.",
+    "researchOff": "The data of your answers is not recorded.",
+    "researchUnset": "Not chosen yet.",
+    "privacyLink": "Privacy policy",
+    "deleteResearch": "Delete collected data",
+    "deleteResearchConfirm": "Delete all recorded data of your answers and recommendations? Your progress and account will stay.",
+    "researchDeleted": "The collected data has been deleted",
     "learning": "Learning",
     "badges": "Achievements",
     "noBadges": "No awards yet: the first one comes after your first lesson.",

@@ -107,3 +107,7 @@ export async function flushQueue(userId) {
     flushing = false;
   }
 }
+
+export function clearQueue(userId) {
+  write(read().filter((item) => item.userId !== userId));
+}

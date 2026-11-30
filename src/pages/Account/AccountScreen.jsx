@@ -24,9 +24,9 @@ function Notice({ notice, section }) {
   return <p className={notice.type === "ok" ? styles.noticeOk : styles.noticeError}>{notice.text}</p>;
 }
 
-export default function AccountScreen({ footer, onRetest }) {
+export default function AccountScreen({ footer, onRetest, onOpenPrivacy }) {
   const { t, i18n } = useTranslation();
-  const { state, updateProfile, changePassword, deleteAccount, logout, setStandard, setSeal } = useAppState();
+  const { state, updateProfile, changePassword, deleteAccount, logout, setStandard, setSeal, setResearchConsent, deleteResearchData } = useAppState();
   const lang = i18n.resolvedLanguage || "ru";
   const user = state.user || {};
   const isGuest = !user.id;
@@ -119,6 +119,12 @@ export default function AccountScreen({ footer, onRetest }) {
   const level = passwordLevel(newPassword);
   const score = passwordScore(newPassword);
   const pwType = showPassword ? "text" : "password";
+  const consent = state.researchConsent;
+
+  function onDeleteResearch() {
+    if (!window.confirm(t("account.deleteResearchConfirm"))) return;
+    run("data", deleteResearchData, t("account.researchDeleted"));
+  }
 
   const pwToggle = (
     <button type="button" className={styles.eye} onClick={() => setShowPassword((v) => !v)} aria-label={t(showPassword ? "account.hidePassword" : "account.showPassword")}>
@@ -257,6 +263,31 @@ export default function AccountScreen({ footer, onRetest }) {
             </p>
           </div>
         </div>
+      )}
+      {!isGuest && (
+        <>
+          <div className={styles.consentRow}>
+            <div className={styles.consentText}>
+              <p className={styles.deviceName}>{t("account.research")}</p>
+              <p className={styles.hint}>{t(consent === true ? "account.researchOn" : consent === false ? "account.researchOff" : "account.researchUnset")}</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={consent === true}
+              aria-label={t("account.research")}
+              className={styles.switch}
+              data-on={consent === true}
+              onClick={() => setResearchConsent(consent !== true)}
+            >
+              <span className={styles.switchKnob} />
+            </button>
+          </div>
+          <div className={styles.linkRow}>
+            <button type="button" className={styles.linkBtn} onClick={onOpenPrivacy}>{t("account.privacyLink")}</button>
+            <button type="button" className={styles.linkBtn} onClick={onDeleteResearch}>{t("account.deleteResearch")}</button>
+          </div>
+        </>
       )}
       <div className={styles.btnRow}>
         {!isGuest && (

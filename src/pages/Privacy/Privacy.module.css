@@ -1,0 +1,23 @@
+.container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0.9rem 1.5rem 2rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.hero { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; border-radius: 1.6rem; border: 1px solid var(--border); background: var(--card); box-shadow: 0 5px 0 var(--border); }
+.icon { width: 3.4rem; height: 3.4rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 1.1rem; background: rgba(200, 62, 52, 0.1); color: var(--primary-text); }
+.title { margin: 0; font-family: 'Noto Serif SC', serif; font-size: 24px; font-weight: 700; color: var(--foreground); }
+.version { margin: 0.15rem 0 0; font-family: "Inter", sans-serif; font-size: 12.5px; color: var(--muted-foreground); }
+.intro { margin: 0; padding: 0 0.3rem; font-family: "Inter", sans-serif; font-size: 14.5px; line-height: 1.65; color: var(--foreground); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; }
+.card { padding: 1.1rem 1.25rem 1.2rem; border-radius: 1.4rem; border: 1px solid var(--border); background: var(--card); box-shadow: 0 4px 0 var(--border); display: flex; flex-direction: column; gap: 0.55rem; }
+.cardTitle { margin: 0; font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; color: var(--foreground); }
+.text { margin: 0; font-family: "Inter", sans-serif; font-size: 13.5px; line-height: 1.6; color: var(--muted-foreground); }
+.list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; font-family: "Inter", sans-serif; font-size: 13.5px; line-height: 1.55; color: var(--foreground); }
+.mail { font-family: "Inter", sans-serif; font-size: 14px; font-weight: 700; color: var(--primary-text); }
+
+@media (max-width: 900px) {
+  .container { padding: 0.9rem 1rem 2.5rem; }
+  .grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .container { padding: 0.75rem 0.75rem 2.5rem; }
+  .hero { padding: 1rem; border-radius: 1.35rem; }
+  .title { font-size: 20px; }
+}

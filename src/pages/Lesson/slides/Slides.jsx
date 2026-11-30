@@ -733,13 +733,12 @@ function RadicalBuildGame({ payload, onAnswer, onReady }) {
     setCorrect(false);
   }, [currentIdx]);
 
-  if (!item) {
-    useEffect(() => onReady(), []);
-    return null;
-  }
+  useEffect(() => {
+    if (!item) onReady();
+  }, [item]);
 
-  const targetHanzi = item.target || item.targetHanzi || item[0] || "汉";
-  const correctParts = item.answer || item.correctOrder || item[2] || [];
+  const targetHanzi = item ? item.target || item.targetHanzi || item[0] || "汉" : "汉";
+  const correctParts = item ? item.answer || item.correctOrder || item[2] || [] : [];
   const pool = useMemo(() => {
     const correctSet = new Set(correctParts);
     const availableDecoys = ALL_KANGXI_RADICALS.filter((r) => !correctSet.has(r));
@@ -768,6 +767,8 @@ function RadicalBuildGame({ payload, onAnswer, onReady }) {
       setCurrentIdx((i) => i + 1);
     }
   }
+
+  if (!item) return null;
 
   return (
     <div className={styles.quiz}>

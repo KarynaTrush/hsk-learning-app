@@ -14,4 +14,8 @@ export async function updateProfile(userId, patch) {
   const { error: insertError } = await supabase.from("profiles").insert({ id: userId, ...stamped });
   if (insertError) throw insertError;
 }
- 
+
+export async function deleteResearchData() {
+  const { error } = await supabase.rpc("delete_my_research_data");
+  if (error) throw error;
+}
