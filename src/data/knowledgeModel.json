@@ -1,0 +1,14 @@
+{
+  "version": 0,
+  "source": "none",
+  "enabled": false,
+  "trained_at": null,
+  "n_learners": 0,
+  "features": ["log_prev_attempts", "prev_rate", "last_correct", "log_days_since", "learner_rate"],
+  "mean": [],
+  "scale": [],
+  "coef": [],
+  "intercept": 0,
+  "train_answers": 0,
+  "test_auc": 0
+}

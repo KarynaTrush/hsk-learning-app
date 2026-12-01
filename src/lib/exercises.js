@@ -1,3 +1,5 @@
+import { difficultyFor, distractorsFor, closenessToTarget } from "./adaptive";
+
 export const SKILL_OF = {
   "choose-meaning": "recognition",
   "choose-hanzi": "recall",
@@ -98,6 +100,7 @@ export function weightedOrder(items, weightOf) {
 
 export function buildWordExercise(type, word, ctx) {
   const { pool, meaningOf } = ctx;
+  const count = ctx.distractors ?? 3;
   const others = preferSameLevel(pool.filter((w) => w.hanzi !== word.hanzi), word);
   const meaning = meaningOf(word);
   let prompt;
@@ -105,30 +108,30 @@ export function buildWordExercise(type, word, ctx) {
   let correctId;
 
   if (type === "choose-meaning") {
-    const d = pickDistinct(others, meaningOf, [meaning], 3);
-    if (d.length < 3) return null;
+    const d = pickDistinct(others, meaningOf, [meaning], count);
+    if (d.length < count) return null;
     prompt = { mode: "hanzi", text: word.hanzi };
     options = shuffle([word, ...d]).map((w) => ({ id: w.hanzi, label: meaningOf(w) }));
     correctId = word.hanzi;
   } else if (type === "choose-hanzi" || type === "listen") {
-    const d = pickDistinct(others, (w) => w.hanzi, [word.hanzi], 3);
-    if (d.length < 3) return null;
+    const d = pickDistinct(others, (w) => w.hanzi, [word.hanzi], count);
+    if (d.length < count) return null;
     prompt = type === "listen" ? { mode: "audio", speak: word.hanzi } : { mode: "text", text: meaning };
     options = shuffle([word, ...d]).map((w) => ({ id: w.hanzi, label: w.hanzi, big: true }));
     correctId = word.hanzi;
   } else if (type === "pinyin-pick") {
     if (word.pinyin.includes(" / ")) return null;
-    let variants = pinyinVariants(word.pinyin, 3);
-    if (variants.length < 3) {
+    let variants = pinyinVariants(word.pinyin, count);
+    if (variants.length < count) {
       const extra = pickDistinct(
         others,
         (w) => w.pinyin.split(" / ")[0],
         [word.pinyin, ...variants],
-        3 - variants.length
+        count - variants.length
       ).map((w) => w.pinyin.split(" / ")[0]);
       variants = [...variants, ...extra];
     }
-    if (variants.length < 3) return null;
+    if (variants.length < count) return null;
     prompt = { mode: "hanzi", text: word.hanzi, hint: meaning };
     options = shuffle([word.pinyin, ...variants]).map((p) => ({ id: p, label: p }));
     correctId = word.pinyin;
@@ -249,30 +252,37 @@ export function planLesson({
   canSpeak = false,
   intro = true,
   policy = "weighted-skill-v1",
+  recallOf = null,
 }) {
   const ctx = { pool, sentencePool, lang, meaningOf };
+  const levelOf = (word) => (recallOf ? difficultyFor(recallOf(word)) : "target");
+  const ctxFor = (level) => ({ ...ctx, distractors: distractorsFor(level) });
   const steps = [];
 
   notes.forEach((note) => steps.push({ id: nextId("note"), kind: "note", note }));
   if (intro) words.forEach((word) => steps.push({ id: nextId("word"), kind: "word", word }));
 
   words.forEach((word) => {
-    const e = buildWordExercise("choose-meaning", word, ctx);
-    if (e) steps.push(e);
+    const level = levelOf(word);
+    if (level === "hard") return;
+    const e = buildWordExercise("choose-meaning", word, ctxFor(level));
+    if (e) steps.push({ ...e, difficulty: level });
   });
 
   const secondPass = ["choose-hanzi", "pinyin-pick", ...(canSpeak ? ["listen"] : [])];
-  shuffle(words)
-    .slice(0, Math.min(words.length, 4))
-    .forEach((word) => {
-      for (const type of weightedOrder(secondPass, (t) => skillWeight(skills, SKILL_OF[t]))) {
-        const e = buildWordExercise(type, word, ctx);
-        if (e) {
-          steps.push(e);
-          break;
-        }
+  const ordered = recallOf ? [...words].sort((a, b) => closenessToTarget(recallOf(a)) - closenessToTarget(recallOf(b))) : shuffle(words);
+  const hardWords = words.filter((word) => levelOf(word) === "hard");
+  const picked = [...hardWords, ...ordered.filter((word) => !hardWords.includes(word))].slice(0, Math.max(Math.min(words.length, 4), hardWords.length));
+  picked.forEach((word) => {
+    const level = levelOf(word);
+    for (const type of weightedOrder(secondPass, (t) => skillWeight(skills, SKILL_OF[t]))) {
+      const e = buildWordExercise(type, word, ctxFor(level));
+      if (e) {
+        steps.push({ ...e, difficulty: level });
+        break;
       }
-    });
+    }
+  });
 
   sentences.forEach((s) => {
     [buildTranslate(s, ctx), buildOrder(s, ctx), buildFill(s, ctx)].forEach((e) => e && steps.push(e));
@@ -280,5 +290,5 @@ export function planLesson({
 
   quiz.forEach((q) => steps.push(buildQuiz(q, ctx)));
 
-  return steps.map((s) => ({ ...s, policy }));
+  return steps.map((s) => ({ ...s, policy: recallOf ? "adaptive-v1" : policy }));
 }

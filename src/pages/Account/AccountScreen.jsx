@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Camera, Download, Eye, EyeOff, Flame, GraduationCap, KeyRound, LogOut, Monitor, Pencil, Trash2, User, Volume2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAppState } from "../../state/AppState";
@@ -9,6 +9,7 @@ import StandardSwitch from "../../components/ui/StandardSwitch";
 import { evaluateAchievements, rankIndex } from "../../lib/achievements";
 import { passwordLevel, passwordScore } from "../../lib/passwordStrength";
 import { speakZh, ttsSupported } from "../../lib/tts";
+import { installMode, promptInstall, subscribeInstall } from "../../lib/pwa";
 import { SEAL_CHOICES, proverbOfDay } from "../../data/proverbs";
 import styles from "./Account.module.css";
 
@@ -120,6 +121,7 @@ export default function AccountScreen({ footer, onRetest, onOpenPrivacy }) {
   const score = passwordScore(newPassword);
   const pwType = showPassword ? "text" : "password";
   const consent = state.researchConsent;
+  const install = useSyncExternalStore(subscribeInstall, installMode, () => "none");
 
   function onDeleteResearch() {
     if (!window.confirm(t("account.deleteResearchConfirm"))) return;
@@ -289,6 +291,13 @@ export default function AccountScreen({ footer, onRetest, onOpenPrivacy }) {
           </div>
         </>
       )}
+      {install === "prompt" && (
+        <button type="button" className={styles.secondary} onClick={promptInstall}>
+          <Download size={15} /> {t("account.install")}
+        </button>
+      )}
+      {install === "ios" && <p className={styles.hint}>{t("account.installIos")}</p>}
+      {install === "installed" && <p className={styles.hint}>{t("account.installed")}</p>}
       <div className={styles.btnRow}>
         {!isGuest && (
           <button type="button" className={styles.secondary} disabled={busy === "sessions"} onClick={() => run("sessions", authApi.signOutOthers, t("account.signedOutOthers"))}>

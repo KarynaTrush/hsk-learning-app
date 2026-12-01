@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { createCard, reviewCard, reviewSm2, retrievabilityOf, isDue, dueCards, accuracyOf, masteredCount } from "../src/lib/srs.js";
 import { DEFAULT_W, retrievability, intervalFor, initStability, initDifficulty } from "../src/lib/fsrs.js";
 import { posteriorFromLevel, posteriorOf, wordPrior, blendKnowledge } from "../src/lib/prior.js";
+import { FEATURES, modelUsable, cardFeatures, predictWithModel, recallProbability, forgettingRisk, learnerCounts } from "../src/lib/knowledgeModel.js";
+import { difficultyFor, distractorsFor, closenessToTarget } from "../src/lib/adaptive.js";
+import { planLesson } from "../src/lib/exercises.js";
 import { starsFor, isPass, MAX_STARS, PASS_STARS } from "../src/lib/writingScore.js";
 import { passwordLevel, passwordScore } from "../src/lib/passwordStrength.js";
 import { setPathData } from "../src/data/path.js";
@@ -417,5 +420,111 @@ test("the available seals are not repeated", () => {
     }
     assert.deepEqual(stabilities, [3.1262, 11.3884, 36.3937, 4.0787, 5.6767, 42.736]);
     assert.deepEqual(intervals, [3, 11, 36, 0, 6, 43]);
+  });
+}
+
+{
+  const DAY_MS = 86400000;
+  const NOW = 1_800_000_000_000;
+  const realModel = { version: 1, source: "real", enabled: true, features: FEATURES, mean: [1, 0.5, 0.5, 2, 0.4], scale: [1, 0.2, 0.5, 1, 0.1], coef: [0.3, 0.8, 0.5, -0.4, 0.9], intercept: 0.2, train_answers: 800, test_auc: 0.7 };
+
+  const reference = [
+    { label: "first attempt", card: { seen: 0, correct: 0, reps: 0, gap: null }, counts: { seen: 29, correct: 10 }, expected: [0, 0.5, 0.5, 3.433987, 0.354839] },
+    { label: "after a correct answer", card: { seen: 2, correct: 1, reps: 1, gap: 8.478486 }, counts: { seen: 246, correct: 71 }, expected: [1.098612, 0.5, 1, 2.249025, 0.290323] },
+    { label: "after a mistake", card: { seen: 2, correct: 1, reps: 0, gap: 7.823673 }, counts: { seen: 133, correct: 43 }, expected: [1.098612, 0.5, 0, 2.177438, 0.325926] },
+  ];
+
+  for (const item of reference) {
+    test(`the app's model features match Python: ${item.label}`, () => {
+      const card = item.card.gap === null ? null : { seen: item.card.seen, correct: item.card.correct, reps: item.card.reps, lastReview: NOW - item.card.gap * DAY_MS };
+      const features = cardFeatures(card, item.counts, NOW);
+      features.forEach((value, i) => assert.ok(Math.abs(value - item.expected[i]) < 1e-5, `${FEATURES[i]}: ${value} vs ${item.expected[i]}`));
+    });
+  }
+
+  test("the model's prediction equals the sigmoid of a linear combination of standardized features", () => {
+    const features = [1.5, 0.6, 1, 2.5, 0.45];
+    let z = realModel.intercept;
+    features.forEach((v, i) => { z += realModel.coef[i] * ((v - realModel.mean[i]) / realModel.scale[i]); });
+    assert.ok(Math.abs(predictWithModel(realModel, features) - 1 / (1 + Math.exp(-z))) < 1e-12);
+  });
+
+  test("the model is enabled only if it was trained on real data and is accurate enough", () => {
+    assert.equal(modelUsable(realModel), true);
+    assert.equal(modelUsable(null), false);
+    assert.equal(modelUsable({ ...realModel, enabled: false }), false);
+    assert.equal(modelUsable({ ...realModel, source: "demo" }), false);
+    assert.equal(modelUsable({ ...realModel, test_auc: 0.55 }), false);
+    assert.equal(modelUsable({ ...realModel, train_answers: 100 }), false);
+    assert.equal(modelUsable({ ...realModel, features: [...FEATURES].reverse() }), false);
+    assert.equal(modelUsable({ ...realModel, scale: [1, 0, 1, 1, 1] }), false);
+  });
+
+  test("probability fallbacks: the model, then FSRS, then the placement test estimate, then the default value", () => {
+    const card = reviewCard(createCard("好"), 4, NOW - 3 * DAY_MS);
+    const counts = { seen: 50, correct: 30 };
+    assert.equal(recallProbability({ card, counts, now: NOW, model: realModel }).source, "model");
+    const viaFsrs = recallProbability({ card, counts, now: NOW, model: null });
+    assert.equal(viaFsrs.source, "fsrs");
+    assert.ok(viaFsrs.p > 0.25 && viaFsrs.p <= 1);
+    assert.equal(recallProbability({ prior: 0.9, now: NOW }).source, "prior");
+    assert.ok(recallProbability({ prior: 0.9, now: NOW }).p > recallProbability({ prior: 0.1, now: NOW }).p);
+    assert.deepEqual(recallProbability({ now: NOW }), { p: 0.6, source: "default" });
+  });
+
+  test("the forgetting risk grows for words that have not been reviewed for a long time", () => {
+    const fresh = reviewCard(createCard("近"), 4, NOW - 1 * DAY_MS);
+    const stale = reviewCard(createCard("远"), 4, NOW - 120 * DAY_MS);
+    const risk = forgettingRisk({ 近: fresh, 远: stale }, NOW, null);
+    assert.equal(risk.total, 2);
+    assert.equal(risk.atRisk, 1);
+    assert.equal(risk.share, 0.5);
+    assert.equal(forgettingRisk({}, NOW, null).share, 0);
+    assert.deepEqual(learnerCounts({ 近: fresh, 远: stale }), { seen: 2, correct: 2 });
+  });
+
+  test("the recommender takes the forgetting risk into account and records the policy name", () => {
+    const plain = buildRecommendations({ nextNode: { id: 1002 }, completedCount: 3, level: 1 });
+    assert.ok(plain.every((r) => r.policy === "rules-v1"));
+    const risky = buildRecommendations({ nextNode: { id: 1002 }, completedCount: 3, level: 1, dueCount: 0, risk: { total: 20, atRisk: 12, share: 0.6, source: "model" } });
+    const review = risky.find((r) => r.type === "review");
+    assert.equal(review.params.count, 12);
+    assert.ok(risky.every((r) => r.policy === "model-v1"));
+    const viaFsrs = buildRecommendations({ nextNode: { id: 1002 }, completedCount: 3, risk: { total: 10, atRisk: 2, share: 0.2, source: "fsrs" } });
+    assert.ok(viaFsrs.every((r) => r.policy === "fsrs-v1"));
+  });
+
+  const pool = Array.from({ length: 12 }, (_, i) => ({ hanzi: `字${i}`, pinyin: `zì${i}`, hsk: 1, meaning: { ru: `meaning ${i}` } }));
+  const meaningOf = (w) => w.meaning.ru;
+  const planWith = (recallOf) => planLesson({ words: pool.slice(0, 3), pool, sentencePool: [], lang: "ru", meaningOf, intro: false, recallOf });
+
+  test("difficulty thresholds: too hard, below target, on target, too easy", () => {
+    assert.equal(difficultyFor(0.3), "easy");
+    assert.equal(difficultyFor(0.6), "medium");
+    assert.equal(difficultyFor(0.78), "target");
+    assert.equal(difficultyFor(0.95), "hard");
+    assert.equal(difficultyFor(null), "target");
+    assert.deepEqual(["easy", "medium", "target", "hard"].map(distractorsFor), [1, 2, 3, 3]);
+    assert.ok(closenessToTarget(0.78) < closenessToTarget(0.4));
+  });
+
+  test("without a forecast the exercises are regular: four options and the previous policy", () => {
+    const steps = planWith(null).filter((s) => s.kind === "exercise");
+    assert.ok(steps.length >= 3);
+    assert.ok(steps.every((s) => s.options.length === 4 && s.policy === "weighted-skill-v1"));
+  });
+
+  test("poorly known words get fewer options, and the policy is recorded as adaptive", () => {
+    const steps = planWith(() => 0.3).filter((s) => s.kind === "exercise");
+    assert.ok(steps.length >= 3);
+    assert.ok(steps.every((s) => s.options.length === 2 && s.difficulty === "easy" && s.policy === "adaptive-v1"));
+    const medium = planWith(() => 0.6).filter((s) => s.kind === "exercise");
+    assert.ok(medium.every((s) => s.options.length === 3));
+  });
+
+  test("words the learner knows very well skip the easy translation and get a harder type", () => {
+    const steps = planWith(() => 0.97).filter((s) => s.kind === "exercise");
+    assert.ok(steps.length >= 1);
+    assert.ok(steps.every((s) => s.type !== "choose-meaning" && s.difficulty === "hard"));
   });
 }

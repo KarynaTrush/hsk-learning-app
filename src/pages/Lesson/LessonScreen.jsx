@@ -5,6 +5,9 @@ import { useAppState } from "../../state/AppState";
 import { VOCAB, vocabByHanzi, vocabByNode, wordMeaning } from "../../data/vocab";
 import { PATH_NODES, nodeById } from "../../data/path";
 import { planLesson, cloneForRetry } from "../../lib/exercises";
+import { learnerCounts, recallProbability } from "../../lib/knowledgeModel";
+import { posteriorOf, wordPrior } from "../../lib/prior";
+import activeModel from "../../data/activeModel";
 import { ttsSupported, stopSpeech } from "../../lib/tts";
 import { NoteStep, WordStep, ChoiceStep, OrderStep, SummaryStep } from "./StepViews";
 import SlideLesson from "./slides/SlideLesson";
@@ -22,6 +25,9 @@ function ClassicLesson({ onComplete }) {
     const practice = Boolean(practiceWords);
     const node = nodeById(state.activeNodeId);
     const meaningOf = (w) => wordMeaning(w, lang);
+    const counts = learnerCounts(state.words);
+    const posterior = posteriorOf(state.placementResult);
+    const recallOf = (w) => recallProbability({ card: state.words?.[w.hanzi], counts, prior: wordPrior(posterior, w.hsk), model: activeModel }).p;
     const steps = planLesson({
       words: practiceWords || vocabByNode(state.activeNodeId),
       notes: practice ? [] : node?.notes || [],
@@ -34,6 +40,7 @@ function ClassicLesson({ onComplete }) {
       meaningOf,
       canSpeak: ttsSupported(),
       intro: !practice,
+      recallOf,
     });
     return { steps, practice, nodeId: state.activeNodeId, lessonId: node?.lessonId ?? null };
   });

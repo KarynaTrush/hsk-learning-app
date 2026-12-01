@@ -18,7 +18,7 @@ GREEN = "#4F7942"
 GOLD = "#D4A843"
 GRAY = "#9A948A"
 GAP_EDGES = [0, 1 / 24, 1, 2, 4, 8, 16, 10000]
-GAP_LABELS = ["< 1h", "1h – 1d", "1–2d", "2–4d", "4–8d", "8–16d", "> 16d"]
+GAP_LABELS = ["< 1 h", "1 h – 1 d", "1–2 d", "2–4 d", "4–8 d", "8–16 d", "> 16 d"]
 FEATURES = ["log_prev_attempts", "prev_rate", "last_correct", "log_days_since", "learner_rate"]
 
 
@@ -55,7 +55,7 @@ def load_answers(path):
     df["created_at"] = pd.to_datetime(df["created_at"], utc=True, errors="coerce")
     df["response_ms"] = pd.to_numeric(df.get("response_ms"), errors="coerce")
     for col in ("skill", "exercise_type"):
-        df[col] = df.get(col, pd.Series(index=df.index, dtype=object)).fillna("N/A")
+        df[col] = df.get(col, pd.Series(index=df.index, dtype=object)).fillna("not specified")
     return df.dropna(subset=["created_at"]).sort_values("created_at").reset_index(drop=True)
 
 
@@ -108,9 +108,9 @@ def overview(answers, recs, out):
     row = dict(
         learners=answers.learner.nunique(),
         answers=len(answers),
-        start_date=answers.created_at.min().date(),
-        end_date=answers.created_at.max().date(),
-        median_answers_per_learner=float(per.median()),
+        start=answers.created_at.min().date(),
+        end=answers.created_at.max().date(),
+        answers_per_learner_median=float(per.median()),
         recommendations_shown=int((recs.action == "shown").sum()) if recs is not None and len(recs) else 0,
     )
     table = pd.DataFrame([row])
@@ -133,7 +133,7 @@ def plot_accuracy(table, column, title, path):
     ax.bar(x, table["accuracy"], color=GREEN, yerr=err, capsize=4)
     ax.set_xticks(x, table[column], rotation=15)
     ax.set_ylim(0, 1)
-    ax.set_ylabel("Accuracy Rate")
+    ax.set_ylabel("Share of correct answers")
     ax.set_title(title)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
@@ -152,8 +152,8 @@ def response_times(answers, out):
     bins = np.linspace(0, 30000, 40)
     ax.hist(d[d.correct].response_ms.clip(0, 30000), bins=bins, alpha=0.6, color=GREEN, label="correct")
     ax.hist(d[~d.correct].response_ms.clip(0, 30000), bins=bins, alpha=0.6, color=RED, label="incorrect")
-    ax.set_xlabel("Response Time (ms)")
-    ax.set_ylabel("Answer Count")
+    ax.set_xlabel("Response time, ms")
+    ax.set_ylabel("Number of answers")
     ax.legend()
     fig.tight_layout()
     fig.savefig(out / "fig_response_time.png", dpi=160)
@@ -181,7 +181,7 @@ def forgetting_curve(words, out):
     rows = []
     for label, part in d.groupby("bin", observed=True):
         lo, hi = wilson(int(part.correct.sum()), len(part))
-        rows.append({"interval": label, "repetitions": len(part), "accuracy": part.correct.mean(), "ci_low": lo, "ci_high": hi})
+        rows.append({"interval": label, "reviews": len(part), "accuracy": part.correct.mean(), "ci_low": lo, "ci_high": hi})
     table = pd.DataFrame(rows)
     table.to_csv(out / "forgetting_curve.csv", index=False)
     fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -189,9 +189,9 @@ def forgetting_curve(words, out):
     ax.errorbar(x, table["accuracy"], yerr=[table["accuracy"] - table["ci_low"], table["ci_high"] - table["accuracy"]], fmt="o-", color=RED, capsize=4)
     ax.set_xticks(x, table["interval"])
     ax.set_ylim(0, 1)
-    ax.set_xlabel("Time Since Previous Correct Answer")
-    ax.set_ylabel("Accuracy Rate")
-    ax.set_title("Forgetting Curve")
+    ax.set_xlabel("Time since the previous correct answer on this word")
+    ax.set_ylabel("Share of correct answers")
+    ax.set_title("Forgetting curve")
     fig.tight_layout()
     fig.savefig(out / "fig_forgetting_curve.png", dpi=160)
     plt.close(fig)
@@ -211,9 +211,9 @@ def learning_curve(words, out):
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.errorbar(table["attempt"], table["accuracy"], yerr=[table["accuracy"] - table["ci_low"], table["ci_high"] - table["accuracy"]], fmt="o-", color=GREEN, capsize=4)
     ax.set_ylim(0, 1)
-    ax.set_xlabel("Attempt Number on Same Word (10 = 10th and later)")
-    ax.set_ylabel("Accuracy Rate")
-    ax.set_title("Learning Curve")
+    ax.set_xlabel("Attempt number on a single word (10 = tenth and later)")
+    ax.set_ylabel("Share of correct answers")
+    ax.set_title("Learning curve")
     fig.tight_layout()
     fig.savefig(out / "fig_learning_curve.png", dpi=160)
     plt.close(fig)
@@ -233,7 +233,7 @@ def build_features(words):
     return d
 
 
-def knowledge_model(words, out, seed, export_path):
+def knowledge_model(words, out, seed, export_path, demo=False):
     d = build_features(words)
     learners = np.array(sorted(d.learner.unique()))
     if len(learners) < 10 or len(d) < 200:
@@ -252,7 +252,7 @@ def knowledge_model(words, out, seed, export_path):
     base = np.full_like(p, train.correct.mean())
     only_learner = test.learner_rate.to_numpy()
     rows = []
-    for name, pred in [("Logistic Regression (History Features)", p), ("Overall Learner Accuracy", only_learner), ("Mean Accuracy Baseline", base)]:
+    for name, pred in [("Logistic regression (history features)", p), ("Learner's overall accuracy", only_learner), ("Average share of correct answers", base)]:
         rows.append(dict(model=name, auc=roc_auc_score(y, pred) if np.ptp(pred) > 0 else 0.5, brier=brier_score_loss(y, pred), logloss=log_loss(y, np.clip(pred, 1e-6, 1 - 1e-6))))
     table = pd.DataFrame(rows)
     table.to_csv(out / "model_metrics.csv", index=False)
@@ -263,14 +263,28 @@ def knowledge_model(words, out, seed, export_path):
     fig, ax = plt.subplots(figsize=(5.5, 5.5))
     ax.plot([0, 1], [0, 1], "--", color=GRAY)
     ax.plot(xs, ys, "o-", color=GREEN)
-    ax.set_xlabel("Predicted Response Probability")
-    ax.set_ylabel("Actual Accuracy Rate")
-    ax.set_title("Knowledge Model Calibration on Real Logs")
+    ax.set_xlabel("Predicted probability of a correct answer")
+    ax.set_ylabel("Share of correct answers")
+    ax.set_title("Knowledge model calibration on real logs")
     fig.tight_layout()
     fig.savefig(out / "fig_calibration.png", dpi=160)
     plt.close(fig)
     if export_path:
-        spec = dict(features=FEATURES, mean=scaler.mean_.tolist(), scale=scaler.scale_.tolist(), coef=model.coef_[0].tolist(), intercept=float(model.intercept_[0]), train_answers=int(len(train)), test_auc=float(table.auc.iloc[0]))
+        auc = float(table.auc.iloc[0])
+        spec = dict(
+            version=1,
+            source="demo" if demo else "real",
+            enabled=bool((not demo) and len(train) >= 500 and auc >= 0.6),
+            trained_at=pd.Timestamp.now(tz="UTC").isoformat(),
+            n_learners=int(len(learners)),
+            features=FEATURES,
+            mean=scaler.mean_.tolist(),
+            scale=scaler.scale_.tolist(),
+            coef=model.coef_[0].tolist(),
+            intercept=float(model.intercept_[0]),
+            train_answers=int(len(train)),
+            test_auc=auc,
+        )
         Path(export_path).write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
     return table
 
@@ -297,13 +311,13 @@ def recommendation_ctr(recs, out):
     by_type.to_csv(out / "ctr_by_type.csv", index=False)
     by_rank.to_csv(out / "ctr_by_rank.csv", index=False)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
-    for ax, table, column, title in [(axes[0], by_type, "rec_type", "By Recommendation Type"), (axes[1], by_rank, "rank", "By List Position")]:
+    for ax, table, column, title in [(axes[0], by_type, "rec_type", "By recommendation type"), (axes[1], by_rank, "rank", "By position in the list")]:
         agg = table.groupby(column)[["shown", "clicked"]].sum().reset_index()
         agg["ctr"] = agg["clicked"] / agg["shown"]
         ax.bar(agg[column].astype(str), agg["ctr"], color=RED)
         ax.set_ylim(0, max(0.05, agg.ctr.max() * 1.25))
         ax.set_title(title)
-        ax.set_ylabel("Click-Through Rate (CTR)")
+        ax.set_ylabel("Click-through rate (CTR)")
     fig.tight_layout()
     fig.savefig(out / "fig_ctr.png", dpi=160)
     plt.close(fig)
@@ -312,16 +326,16 @@ def recommendation_ctr(recs, out):
 
 def activity(answers, out):
     day = answers.created_at.dt.tz_convert("UTC").dt.date
-    table = answers.groupby(day).agg(answers=("correct", "size"), learners=("learner", "nunique")).reset_index().rename(columns={"created_at": "date"})
+    table = answers.groupby(day).agg(answers=("correct", "size"), learners=("learner", "nunique")).reset_index().rename(columns={"created_at": "day"})
     table.to_csv(out / "activity.csv", index=False)
     fig, ax = plt.subplots(figsize=(9, 4.2))
-    ax.bar(table["date"].astype(str), table["answers"], color=GOLD)
+    ax.bar(table["day"].astype(str), table["answers"], color=GOLD)
     ax2 = ax.twinx()
-    ax2.plot(table["date"].astype(str), table["learners"], color=RED, marker="o")
-    ax.set_ylabel("Answers per Day")
-    ax2.set_ylabel("Active Learners")
+    ax2.plot(table["day"].astype(str), table["learners"], color=RED, marker="o")
+    ax.set_ylabel("Answers per day")
+    ax2.set_ylabel("Active learners")
     ax.set_xticks(range(0, len(table), max(1, len(table) // 10)))
-    ax.set_xticklabels(table["date"].astype(str).iloc[:: max(1, len(table) // 10)], rotation=30)
+    ax.set_xticklabels(table["day"].astype(str).iloc[:: max(1, len(table) // 10)], rotation=30)
     fig.tight_layout()
     fig.savefig(out / "fig_activity.png", dpi=160)
     plt.close(fig)
@@ -349,49 +363,49 @@ def main():
         answers = answers.sort_values("created_at").reset_index(drop=True)
     else:
         if not args.answers:
-            raise SystemExit("Please specify --answers file.csv or use --demo")
+            raise SystemExit("Specify --answers file.csv or --demo")
         answers = load_answers(args.answers)
         recs = load_recs(args.recs) if args.recs else None
     if answers.empty:
-        raise SystemExit("No answers found in the dataset")
+        raise SystemExit("The export contains no answers")
 
-    sections = ["# Real Logs Analysis Report", ""]
+    sections = ["# Real log analysis", ""]
     ov = overview(answers, recs, out)
-    sections += ["## Data Overview", "", md_table(ov), ""]
+    sections += ["## Data overview", "", md_table(ov), ""]
 
     by_skill = accuracy_table(answers, "skill")
     by_skill.to_csv(out / "accuracy_by_skill.csv", index=False)
-    plot_accuracy(by_skill, "skill", "Accuracy by Skill", out / "fig_skill_accuracy.png")
+    plot_accuracy(by_skill, "skill", "Accuracy by skill", out / "fig_skill_accuracy.png")
     by_type = accuracy_table(answers, "exercise_type")
     by_type.to_csv(out / "accuracy_by_type.csv", index=False)
-    sections += ["## Accuracy by Skill", "", md_table(by_skill), "", "## Accuracy by Exercise Type", "", md_table(by_type), ""]
+    sections += ["## Accuracy by skill", "", md_table(by_skill), "", "## Accuracy by exercise type", "", md_table(by_type), ""]
 
     rt = response_times(answers, out)
     if rt is not None:
-        sections += ["## Response Time", "", md_table(rt, 0), ""]
+        sections += ["## Response time", "", md_table(rt, 0), ""]
 
     words = word_events(answers)
     fc = forgetting_curve(words, out)
     if fc is not None:
-        sections += ["## Forgetting Curve (After Correct Answer)", "", md_table(fc), ""]
+        sections += ["## Forgetting curve (after a correct answer)", "", md_table(fc), ""]
     lc = learning_curve(words, out)
     if lc is not None:
-        sections += ["## Learning Curve", "", md_table(lc), ""]
+        sections += ["## Learning curve", "", md_table(lc), ""]
 
-    km = knowledge_model(words, out, args.seed, args.export_model)
+    km = knowledge_model(words, out, args.seed, args.export_model, args.demo)
     if km is not None:
-        sections += ["## Knowledge Model on Real Data (Holdout Learners)", "", md_table(km), ""]
+        sections += ["## Knowledge model on real data (held-out learners)", "", md_table(km), ""]
     else:
-        sections += ["## Knowledge Model", "", "Not enough data yet: at least 10 learners and 200 word answers are required.", ""]
+        sections += ["## Knowledge model", "", "Not enough data yet: at least 10 learners and 200 word answers are needed.", ""]
 
     by_t, by_r = recommendation_ctr(recs, out)
     if by_t is not None:
-        sections += ["## Recommendations: Click-Through Rate by Type", "", md_table(by_t), "", "## Recommendations: Click-Through Rate by Position", "", md_table(by_r), ""]
+        sections += ["## Recommendations: click-through rate by type", "", md_table(by_t), "", "## Recommendations: click-through rate by position", "", md_table(by_r), ""]
 
     activity(answers, out)
     (out / "report.md").write_text("\n".join(sections), encoding="utf-8")
     print("\n".join(sections))
-    print(f"\nCharts and tables successfully saved to {out}")
+    print(f"\nCharts and tables saved to {out}")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ import { lastDays, minutesOn, sumMinutes, todayActivity } from "../../lib/activi
 import { speakZh, ttsSupported } from "../../lib/tts";
 import { PATH_NODES, nodeById, nodeTitle } from "../../data/path";
 import { frontierNodeId } from "../../lib/progress";
+import { forgettingRisk } from "../../lib/knowledgeModel";
+import activeModel from "../../data/activeModel";
 import { vocabByNode } from "../../data/vocab";
 import { GRAMMAR } from "../../data/grammar";
 import { STORIES } from "../../data/stories";
@@ -49,6 +51,7 @@ export default function DashboardScreen({ onOpenRecommendation, onStartLesson, o
         grammarStats: state.grammarStats,
         readStories: state.readStories,
         dueCount,
+        risk: forgettingRisk(state.words, Date.now(), activeModel),
         mistakesCount: (state.mistakes || []).length,
         completedCount: (state.completedNodeIds || []).length,
         nextNode: node,
@@ -59,7 +62,7 @@ export default function DashboardScreen({ onOpenRecommendation, onStartLesson, o
         unlockAll: UNLOCK_ALL,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state.skills, state.toneScores, state.writingStats, state.grammarStats, state.readStories, state.mistakes, state.completedNodeIds, state.activeNodeId, dueCount]
+    [state.words, state.skills, state.toneScores, state.writingStats, state.grammarStats, state.readStories, state.mistakes, state.completedNodeIds, state.activeNodeId, dueCount]
   );
 
   useEffect(() => {
@@ -117,11 +120,11 @@ export default function DashboardScreen({ onOpenRecommendation, onStartLesson, o
   const reviewTarget = Math.min(plan.reviews || 0, reviewsToday + dueCount);
   const minutesToday = minutesOn(state.studyLog, dateKey());
   const tasks = [
-    { id: "words", target: plan.newWords, value: todayActivity(log, "words"), label: t("home.task.words", { count: plan.newWords }), color: "var(--primary)", action: onStartLesson },
+    { id: "words", target: plan.newWords, value: todayActivity(log, "words"), label: t("home.task.words", { count: plan.newWords }), color: "var(--primary-text)", action: onStartLesson },
     plan.reviews > 0 && reviewTarget === 0
       ? { id: "reviews", target: 1, value: 1, label: t("home.task.nothing"), color: "#D4A843", action: onStartReview }
       : { id: "reviews", target: reviewTarget, value: reviewsToday, label: t("home.task.reviews", { count: plan.reviews }), color: "#D4A843", action: onStartReview },
-    { id: "minutes", target: plan.minutes, value: minutesToday, label: t("home.task.minutes", { count: plan.minutes }), color: "var(--accent)", action: onStartLesson },
+    { id: "minutes", target: plan.minutes, value: minutesToday, label: t("home.task.minutes", { count: plan.minutes }), color: "var(--accent-text)", action: onStartLesson },
     { id: "tones", target: plan.tones, value: todayActivity(log, "tones"), label: t("home.task.tones", { count: plan.tones }), color: "#3C8D93", action: onOpenTones },
     { id: "writes", target: plan.writes, value: todayActivity(log, "writes"), label: t("home.task.writes", { count: plan.writes }), color: "#8A4F9E", action: onOpenWriting },
   ].filter((x) => x.target > 0);
@@ -222,7 +225,7 @@ export default function DashboardScreen({ onOpenRecommendation, onStartLesson, o
         </section>
 
         <section className={`${styles.card} ${styles.phraseCard}`}>
-          <p className={styles.label} style={{ color: "var(--primary)" }}>{t("home.phraseKicker")}</p>
+          <p className={styles.label} style={{ color: "var(--primary-text)" }}>{t("home.phraseKicker")}</p>
           <div className={styles.phraseRow}>
             <h3 className={`${styles.phraseZh} ${phrase.zh.length > 6 ? styles.phraseZhLong : ""}`}>{phrase.zh}</h3>
             {ttsSupported() && (

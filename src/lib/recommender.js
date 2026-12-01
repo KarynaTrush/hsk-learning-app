@@ -6,7 +6,7 @@ export function buildRecommendations(input) {
   const {
     skills = {}, toneScores = {}, writingStats = {}, grammarStats = {}, readStories = [],
     dueCount = 0, mistakesCount = 0, completedCount = 0, nextNode = null,
-    grammar = [], stories = [], level = 1, firstChar = null, unlockAll = false,
+    grammar = [], stories = [], level = 1, firstChar = null, unlockAll = false, risk = null,
   } = input;
   const recs = [];
   const weak = weakestSkill(skills);
@@ -22,8 +22,10 @@ export function buildRecommendations(input) {
     });
   }
 
-  if (dueCount > 0) {
-    recs.push({ type: "review", score: Math.min(0.95, 0.3 + dueCount / 50), reason: "due", params: { count: dueCount }, target: {} });
+  const reviewLoad = Math.max(dueCount, risk ? risk.atRisk : 0);
+  if (reviewLoad > 0) {
+    const score = risk && risk.total > 0 ? 0.3 + risk.share * 0.6 + Math.min(dueCount, 30) / 150 : 0.3 + dueCount / 50;
+    recs.push({ type: "review", score: Math.min(0.95, score), reason: "due", params: { count: reviewLoad }, target: {} });
   }
 
   if (mistakesCount >= 3) {
@@ -89,5 +91,6 @@ export function buildRecommendations(input) {
 
   const best = new Map();
   for (const r of recs) if (!best.has(r.type) || best.get(r.type).score < r.score) best.set(r.type, r);
-  return [...best.values()].sort((a, b) => b.score - a.score).map((r, i) => ({ ...r, rank: i + 1 }));
+  const policy = risk && risk.total > 0 ? (risk.source === "model" ? "model-v1" : "fsrs-v1") : "rules-v1";
+  return [...best.values()].sort((a, b) => b.score - a.score).map((r, i) => ({ ...r, rank: i + 1, policy }));
 }

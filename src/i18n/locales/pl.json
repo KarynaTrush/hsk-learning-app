@@ -1044,6 +1044,9 @@
     }
   },
   "account": {
+    "install": "Zainstaluj aplikację",
+    "installIos": "Na iPhonie: w Safari dotknij „Udostępnij” i wybierz „Dodaj do ekranu głównego”.",
+    "installed": "Aplikacja jest zainstalowana na tym urządzeniu.",
     "research": "Udział w badaniu",
     "researchOn": "Pomagasz sprawdzać rekomendacje. Możesz to wyłączyć w każdej chwili.",
     "researchOff": "Dane Twoich odpowiedzi nie są zapisywane.",

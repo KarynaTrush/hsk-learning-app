@@ -4,6 +4,10 @@ import './i18n'
 import App from './App.jsx'
 import { AppStateProvider } from './state/AppState.jsx'
 import './styles/index.css'
+import { initPwa, registerServiceWorker } from './lib/pwa'
+
+initPwa()
+registerServiceWorker(import.meta.env.PROD)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

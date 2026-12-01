@@ -6,7 +6,7 @@ export async function loadProgress(userId) {
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw error;
-  return data; // null, если строки ещё нет
+  return data; 
 }
 
 export async function saveProgress(userId, state) {
@@ -26,7 +26,7 @@ export async function logRecommendations(userId, items) {
       score: r.score,
       rank: r.rank,
       action: r.action,
-      policy: "rules-v1",
+      policy: r.policy || "rules-v1",
     }))
   );
   if (error) throw error;
