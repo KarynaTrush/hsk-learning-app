@@ -10,6 +10,7 @@ import { evaluateAchievements, rankIndex } from "../../lib/achievements";
 import { passwordLevel, passwordScore } from "../../lib/passwordStrength";
 import { speakZh, ttsSupported } from "../../lib/tts";
 import { installMode, promptInstall, subscribeInstall } from "../../lib/pwa";
+import ReminderSettings from "./ReminderSettings";
 import { SEAL_CHOICES, proverbOfDay } from "../../data/proverbs";
 import styles from "./Account.module.css";
 
@@ -244,6 +245,7 @@ export default function AccountScreen({ footer, onRetest, onOpenPrivacy }) {
           : t("pt.retake.cardNone")}
       </p>
       <button type="button" className={styles.secondary} onClick={onRetest}>{t("pt.retake.cardBtn")}</button>
+      {!isGuest && <ReminderSettings />}
       <div className={styles.standardRow}>
         <span className={styles.label}>{t("standard.title")}</span>
         <StandardSwitch value={state.hskStandard || "2.0"} onChange={setStandard} t={t} />

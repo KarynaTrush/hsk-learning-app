@@ -5,7 +5,7 @@ export const B15 = [15, T("Урок 15", "Lekcja 15", "Lesson 15")];
 export default [
   lesson({
     slug: "hsk3-15-1",
-    position: 72,
+    position: 84,
     icon: "学",
     block: B15,
     title: T("15.1 Подурок 1", "15.1 Podlekcja 1", "15.1 Sub-lesson 1"),
@@ -15,7 +15,7 @@ export default [
   }),
   lesson({
     slug: "hsk3-15-2",
-    position: 73,
+    position: 85,
     icon: "学",
     block: B15,
     title: T("15.2 Подурок 2", "15.2 Podlekcja 2", "15.2 Sub-lesson 2"),
@@ -25,7 +25,7 @@ export default [
   }),
   lesson({
     slug: "hsk3-15-3",
-    position: 74,
+    position: 86,
     icon: "学",
     block: B15,
     title: T("15.3 Подурок 3", "15.3 Podlekcja 3", "15.3 Sub-lesson 3"),
@@ -35,7 +35,7 @@ export default [
   }),
   lesson({
     slug: "hsk3-15-4",
-    position: 75,
+    position: 87,
     icon: "学",
     block: B15,
     title: T("15.4 Подурок 4", "15.4 Podlekcja 4", "15.4 Sub-lesson 4"),
@@ -45,7 +45,7 @@ export default [
   }),
   lesson({
     slug: "hsk3-15-5",
-    position: 76,
+    position: 88,
     icon: "学",
     block: B15,
     title: T("15.5 Подурок 5", "15.5 Podlekcja 5", "15.5 Sub-lesson 5"),

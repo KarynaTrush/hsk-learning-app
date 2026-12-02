@@ -84,6 +84,10 @@
 .linkRow { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; }
 .linkBtn { padding: 0.1rem 0; border: none; background: none; font-family: "Inter", sans-serif; font-size: 12.5px; font-weight: 700; color: var(--primary-text); text-decoration: underline; cursor: pointer; }
 
+.reminderBox { display: flex; flex-direction: column; gap: 0.5rem; }
+.hourRow { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0 0.2rem; }
+.hourSelect { width: auto; min-width: 6.5rem; padding: 0.45rem 0.7rem; }
+
 @media (max-width: 1100px) {
   .heroCard { grid-template-columns: minmax(0, 1.4fr) auto; }
   .proverb { grid-column: 1 / -1; }

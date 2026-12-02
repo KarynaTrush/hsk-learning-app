@@ -1,4 +1,13 @@
 {
+  "reminders": {
+    "title": "Review reminders",
+    "on": "Every day at the chosen hour, if there is something to review.",
+    "off": "Notifications are off.",
+    "hour": "Reminder time",
+    "denied": "Notifications are blocked in the browser. Allow them in the site settings.",
+    "error": "Could not change the reminders. Please try again.",
+    "iosInstall": "On iPhone, reminders work in the installed app: tap Share → Add to Home Screen and open XINNA from the home screen."
+  },
   "consent": {
     "title": "Help us test the recommendations",
     "text": "XINNA is a thesis project about adaptive recommendations. If you agree, we will record how you do the exercises:",

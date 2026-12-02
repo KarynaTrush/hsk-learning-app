@@ -1,4 +1,13 @@
 {
+  "reminders": {
+    "title": "Przypomnienia o powtórkach",
+    "on": "Codziennie o wybranej godzinie, jeśli jest co powtarzać.",
+    "off": "Powiadomienia są wyłączone.",
+    "hour": "Godzina przypomnienia",
+    "denied": "Powiadomienia są zablokowane w przeglądarce. Zezwól na nie w ustawieniach witryny.",
+    "error": "Nie udało się zmienić przypomnień. Spróbuj ponownie.",
+    "iosInstall": "Na iPhonie przypomnienia działają w zainstalowanej aplikacji: dotknij „Udostępnij” → „Dodaj do ekranu głównego” i otwórz XINNA z ekranu."
+  },
   "consent": {
     "title": "Pomóż sprawdzić rekomendacje",
     "text": "XINNA to projekt dyplomowy o adaptacyjnych rekomendacjach. Jeśli się zgodzisz, będziemy zapisywać, jak wykonujesz zadania:",

@@ -1,4 +1,4 @@
-const VERSION = "xinna-sw-v1";
+const VERSION = "xinna-sw-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const STROKE_CACHE = `${VERSION}-strokes`;
@@ -45,7 +45,7 @@ async function navigation(request) {
   } catch {
     const cached = (await caches.match("/index.html")) || (await caches.match("/"));
     if (cached) return cached;
-    return new Response("No internet connection", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return new Response("Нет подключения к интернету", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
 }
 
@@ -85,4 +85,35 @@ function strategyFor(request) {
 self.addEventListener("fetch", (event) => {
   const strategy = strategyFor(event.request);
   if (strategy) event.respondWith(strategy());
+});
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "XINNA", {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: data.tag || "xinna-reminder",
+      data: { url: data.url || "/" },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if ("focus" in client) return client.focus();
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });

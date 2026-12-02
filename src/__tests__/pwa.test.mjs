@@ -53,18 +53,30 @@ function makeCaches() {
 function loadWorker() {
   const handlers = {};
   const caches = makeCaches();
-  const state = { fetch: async () => new Response("network") };
+  const state = { fetch: async () => new Response("network"), windows: [], opened: [], notifications: [] };
   const self = {
     location: { origin: ORIGIN },
     addEventListener: (type, fn) => {
       handlers[type] = fn;
     },
     skipWaiting: () => {},
-    clients: { claim: async () => {} },
+    registration: {
+      showNotification: async (title, options) => {
+        state.notifications.push({ title, options });
+      },
+    },
+    clients: {
+      claim: async () => {},
+      matchAll: async () => state.windows,
+      openWindow: async (url) => {
+        state.opened.push(url);
+      },
+    },
   };
   vm.runInNewContext(readFileSync("public/sw.js", "utf8"), { self, caches, fetch: (request) => state.fetch(request), Response, URL, Promise, console });
   async function dispatch(type, request) {
-    const event = { request, responded: false, waited: null, respondWith(promise) { this.responded = true; this.promise = promise; }, waitUntil(promise) { this.waited = promise; } };
+    const extra = type === "push" || type === "notificationclick" ? request || {} : {};
+    const event = { request, ...extra, responded: false, waited: null, respondWith(promise) { this.responded = true; this.promise = promise; }, waitUntil(promise) { this.waited = promise; } };
     handlers[type](event);
     if (event.waited) await event.waited;
     return { event, response: event.responded ? await event.promise : null };
@@ -147,7 +159,35 @@ test("activation removes the caches of previous versions", async () => {
   await sw.dispatch("activate");
   const names = await sw.caches.keys();
   assert.ok(!names.includes("legacy-cache"));
-  assert.ok(names.some((name) => name.startsWith("xinna-sw-v1")));
+  assert.ok(names.some((name) => name.startsWith("xinna-sw-v2")));
+});
+
+test("an incoming message is shown as a notification with an icon and a link", async () => {
+  const sw = loadWorker();
+  await sw.dispatch("push", { data: { json: () => ({ title: "Time to review your words", body: "Due: 5", url: "/" }) } });
+  assert.equal(sw.state.notifications.length, 1);
+  assert.equal(sw.state.notifications[0].title, "Time to review your words");
+  assert.equal(sw.state.notifications[0].options.body, "Due: 5");
+  assert.equal(sw.state.notifications[0].options.icon, "/icons/icon-192.png");
+});
+
+test("if a message arrives without data, an XINNA notification is still shown", async () => {
+  const sw = loadWorker();
+  await sw.dispatch("push", {});
+  assert.equal(sw.state.notifications[0].title, "XINNA");
+});
+
+test("on notification click an open window gets focus, and if there is none, a new one is opened", async () => {
+  const sw = loadWorker();
+  let focused = false;
+  sw.state.windows = [{ focus: async () => { focused = true; } }];
+  let closed = false;
+  await sw.dispatch("notificationclick", { notification: { close: () => { closed = true; }, data: { url: "/" } } });
+  assert.equal(closed, true);
+  assert.equal(focused, true);
+  sw.state.windows = [];
+  await sw.dispatch("notificationclick", { notification: { close() {}, data: { url: "/reviews" } } });
+  assert.deepEqual(sw.state.opened, ["/reviews"]);
 });
 
 function fakeBrowser({ standalone = false, agent = "Mozilla/5.0 (Linux; Android 14)" } = {}) {
