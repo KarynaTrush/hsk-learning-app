@@ -7,7 +7,7 @@ select cron.schedule(
   $$
   select net.http_post(
     url := 'https://xmfbytrnbuojjlpsvvwt.supabase.co/functions/v1/send-reminders',
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'PUT_YOUR_CRON_SECRET_HERE'),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'XinnaSecuredCron2026_x7k9!'),
     body := '{}'::jsonb
   );
   $$

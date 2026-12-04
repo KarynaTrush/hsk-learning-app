@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { loadContent } from "../api/content";
+import { hideSplash } from "../lib/splash";
 
-// Показывает приложение только после того, как слова, уроки и тексты загружены
 export default function ContentGate({ children }) {
   const { t } = useTranslation();
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [status, setStatus] = useState("loading");
   const [message, setMessage] = useState("");
 
   const load = useCallback(async () => {
@@ -24,6 +24,10 @@ export default function ContentGate({ children }) {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (status === "error") hideSplash();
+  }, [status]);
+
   if (status === "ready") return children;
 
   return (
@@ -35,7 +39,7 @@ export default function ContentGate({ children }) {
         <p>{t("content.loading")}</p>
       ) : (
         <>
-          <p style={{ color: "var(--primary)", fontWeight: 600 }}>{t("content.error")}</p>
+          <p style={{ color: "var(--primary-text)", fontWeight: 600 }}>{t("content.error")}</p>
           {import.meta.env.DEV && message && <small style={{ maxWidth: 480, wordBreak: "break-word" }}>[dev] {message}</small>}
           <button
             onClick={load}

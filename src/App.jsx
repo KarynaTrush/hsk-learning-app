@@ -16,6 +16,7 @@ import { nodeById, nodeTitle } from "./data/path";
 import { frontierNodeId } from "./lib/progress";
 import ContentGate from "./state/ContentGate";
 import PageLoader from "./components/ui/PageLoader";
+import { hideSplash } from "./lib/splash";
 
 const PlacementTestScreen = lazy(() => import("./pages/PlacementTest/PlacementTestScreen"));
 const LearningPathScreen = lazy(() => import("./pages/LearningPath/LearningPathScreen"));
@@ -54,6 +55,10 @@ function AppInner() {
 
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("hsk_current_tab") || "dashboard");
   const [tourOpen, setTourOpen] = useState(false);
+
+  useEffect(() => {
+    if (authReady) hideSplash();
+  }, [authReady]);
   const [focusHanzi, setFocusHanzi] = useState("食");
   const [focus, setFocus] = useState(null);
   const [returnTo, setReturnTo] = useState(null);
